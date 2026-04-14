@@ -1,0 +1,695 @@
+basePath: /
+definitions:
+  internal_handler.bookingResponse:
+    properties:
+      booking:
+        $ref: '#/definitions/room-booking_internal_domain.Booking'
+    type: object
+  internal_handler.bookingsListResponse:
+    properties:
+      bookings:
+        items:
+          $ref: '#/definitions/room-booking_internal_domain.Booking'
+        type: array
+      pagination:
+        $ref: '#/definitions/internal_handler.paginationInfo'
+    type: object
+  internal_handler.createBookingRequest:
+    properties:
+      createConferenceLink:
+        example: false
+        type: boolean
+      slotId:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+    type: object
+  internal_handler.createRoomRequest:
+    properties:
+      capacity:
+        example: 10
+        type: integer
+      description:
+        example: Big room on 3rd floor
+        type: string
+      name:
+        example: Main Conference Room
+        type: string
+    type: object
+  internal_handler.createScheduleRequest:
+    properties:
+      daysOfWeek:
+        example:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        items:
+          type: integer
+        type: array
+      endTime:
+        example: "18:00"
+        type: string
+      startTime:
+        example: "09:00"
+        type: string
+    type: object
+  internal_handler.dummyLoginRequest:
+    properties:
+      role:
+        enum:
+        - admin
+        - user
+        example: user
+        type: string
+    type: object
+  internal_handler.infoResponse:
+    properties:
+      status:
+        example: ok
+        type: string
+    type: object
+  internal_handler.loginRequest:
+    properties:
+      email:
+        example: user@example.com
+        type: string
+      password:
+        example: secret
+        type: string
+    type: object
+  internal_handler.myBookingsResponse:
+    properties:
+      bookings:
+        items:
+          $ref: '#/definitions/room-booking_internal_domain.Booking'
+        type: array
+    type: object
+  internal_handler.paginationInfo:
+    properties:
+      page:
+        example: 1
+        type: integer
+      pageSize:
+        example: 20
+        type: integer
+      total:
+        example: 100
+        type: integer
+    type: object
+  internal_handler.registerRequest:
+    properties:
+      email:
+        example: user@example.com
+        type: string
+      password:
+        example: secret
+        type: string
+      role:
+        enum:
+        - admin
+        - user
+        example: user
+        type: string
+    type: object
+  internal_handler.roomResponse:
+    properties:
+      room:
+        $ref: '#/definitions/room-booking_internal_domain.Room'
+    type: object
+  internal_handler.roomsResponse:
+    properties:
+      rooms:
+        items:
+          $ref: '#/definitions/room-booking_internal_domain.Room'
+        type: array
+    type: object
+  internal_handler.scheduleResponse:
+    properties:
+      schedule:
+        $ref: '#/definitions/room-booking_internal_domain.Schedule'
+    type: object
+  internal_handler.slotsResponse:
+    properties:
+      slots:
+        items:
+          $ref: '#/definitions/room-booking_internal_domain.Slot'
+        type: array
+    type: object
+  internal_handler.swaggerErrorBody:
+    properties:
+      code:
+        example: INVALID_REQUEST
+        type: string
+      message:
+        example: invalid request
+        type: string
+    type: object
+  internal_handler.swaggerErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/internal_handler.swaggerErrorBody'
+    type: object
+  internal_handler.tokenResponse:
+    properties:
+      token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+    type: object
+  internal_handler.userResponse:
+    properties:
+      user:
+        $ref: '#/definitions/room-booking_internal_domain.User'
+    type: object
+  room-booking_internal_domain.Booking:
+    properties:
+      conferenceLink:
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: string
+      slotId:
+        type: string
+      status:
+        $ref: '#/definitions/room-booking_internal_domain.BookingStatus'
+      userId:
+        type: string
+    type: object
+  room-booking_internal_domain.BookingStatus:
+    enum:
+    - active
+    - cancelled
+    type: string
+    x-enum-varnames:
+    - BookingStatusActive
+    - BookingStatusCancelled
+  room-booking_internal_domain.Role:
+    enum:
+    - admin
+    - user
+    type: string
+    x-enum-varnames:
+    - RoleAdmin
+    - RoleUser
+  room-booking_internal_domain.Room:
+    properties:
+      capacity:
+        type: integer
+      createdAt:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  room-booking_internal_domain.Schedule:
+    properties:
+      daysOfWeek:
+        items:
+          type: integer
+        type: array
+      endTime:
+        type: string
+      id:
+        type: string
+      roomId:
+        type: string
+      startTime:
+        type: string
+    type: object
+  room-booking_internal_domain.Slot:
+    properties:
+      end:
+        type: string
+      id:
+        type: string
+      roomId:
+        type: string
+      start:
+        type: string
+    type: object
+  room-booking_internal_domain.User:
+    properties:
+      createdAt:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      role:
+        $ref: '#/definitions/room-booking_internal_domain.Role'
+    type: object
+host: localhost:8080
+info:
+  contact:
+    name: Room Booking Support
+  description: Сервис бронирования переговорок. Используйте /dummyLogin для получения
+    JWT.
+  title: Room Booking Service
+  version: "1.0"
+paths:
+  /_info:
+    get:
+      description: Возвращает 200 для любого запроса. Авторизация не требуется.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.infoResponse'
+      summary: Health check
+      tags:
+      - System
+  /bookings/{bookingId}/cancel:
+    post:
+      description: 'Отменяет бронь пользователя. Идемпотентная операция: повторный
+        вызов на уже отменённой брони возвращает 200. Доступно только user для своей
+        брони'
+      parameters:
+      - description: UUID брони
+        format: uuid
+        in: path
+        name: bookingId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.bookingResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "403":
+          description: Чужая бронь или роль не user (FORBIDDEN)
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "404":
+          description: Бронь не найдена (BOOKING_NOT_FOUND)
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Отменить бронь
+      tags:
+      - Bookings
+  /bookings/create:
+    post:
+      consumes:
+      - application/json
+      description: Создаёт бронь на указанный слот от имени пользователя из JWT. Слот
+        не должен быть в прошлом. Доступно только роли user.
+      parameters:
+      - description: Данные для бронирования
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_handler.createBookingRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_handler.bookingResponse'
+        "400":
+          description: Неверный запрос или слот в прошлом (INVALID_REQUEST)
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "403":
+          description: Бронирование доступно только роли user
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "404":
+          description: Слот не найден (SLOT_NOT_FOUND)
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "409":
+          description: Слот уже занят (SLOT_ALREADY_BOOKED)
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать бронь на слот
+      tags:
+      - Bookings
+  /bookings/list:
+    get:
+      description: Возвращает список всех броней с пагинацией. Доступно только роли
+        admin!
+      parameters:
+      - default: 1
+        description: Номер страницы (начиная с 1)
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 20
+        description: Размер страницы
+        in: query
+        maximum: 100
+        minimum: 1
+        name: pageSize
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.bookingsListResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Список всех броней
+      tags:
+      - Bookings
+  /bookings/my:
+    get:
+      description: Возвращает брони текущего пользователя (из JWT) только на будущие
+        слоты. Доступно только роли user!
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.myBookingsResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Мои брони
+      tags:
+      - Bookings
+  /dummyLogin:
+    post:
+      consumes:
+      - application/json
+      description: Выдаёт тестовый JWT для указанной роли (admin / user). Для каждой
+        роли возвращается фиксированный UUID пользователя.
+      parameters:
+      - description: Роль
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_handler.dummyLoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.tokenResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+      summary: Получить тестовый JWT по роли
+      tags:
+      - Auth
+  /login:
+    post:
+      consumes:
+      - application/json
+      description: Авторизует пользователя по email и паролю, возвращает JWT
+      parameters:
+      - description: Учётные данные
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_handler.loginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.tokenResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+      summary: Авторизация по email и паролю
+      tags:
+      - Auth
+  /register:
+    post:
+      consumes:
+      - application/json
+      description: Создаёт нового пользователя и возвращает его данные. Дополнительное
+        задание.
+      parameters:
+      - description: Данные для регистрации
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_handler.registerRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_handler.userResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+      summary: Регистрация пользователя
+      tags:
+      - Auth
+  /rooms/{roomId}/schedule/create:
+    post:
+      consumes:
+      - application/json
+      description: Создаёт расписание доступности переговорки. Только один раз на
+        переговорку. После создания изменить нельзя. Длительность слота — 30 минут.
+        Доступно только роли admin.
+      parameters:
+      - description: UUID переговорки
+        format: uuid
+        in: path
+        name: roomId
+        required: true
+        type: string
+      - description: Параметры расписания
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_handler.createScheduleRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_handler.scheduleResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "409":
+          description: Расписание уже существует (SCHEDULE_EXISTS)
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать расписание переговорки
+      tags:
+      - Schedules
+  /rooms/{roomId}/slots/list:
+    get:
+      description: Возвращает слоты, не занятые активной бронью, для указанной переговорки
+        на указанную дату. Наиболее нагруженный эндпоинт (SLI 200 мс). Доступно admin
+        и user.
+      parameters:
+      - description: UUID переговорки
+        format: uuid
+        in: path
+        name: roomId
+        required: true
+        type: string
+      - description: 'Дата в формате YYYY-MM-DD (например: 2024-06-10)'
+        format: date
+        in: query
+        name: date
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.slotsResponse'
+        "400":
+          description: Отсутствует или некорректен параметр date
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "404":
+          description: Переговорка не найдена (ROOM_NOT_FOUND)
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Список доступных слотов
+      tags:
+      - Slots
+  /rooms/create:
+    post:
+      consumes:
+      - application/json
+      description: Создаёт новую переговорку. Доступно только роли admin.
+      parameters:
+      - description: Данные переговорки
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_handler.createRoomRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_handler.roomResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать переговорку
+      tags:
+      - Rooms
+  /rooms/list:
+    get:
+      description: Возвращает список всех переговорок. Доступно admin и user.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.roomsResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_handler.swaggerErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Список переговорок
+      tags:
+      - Rooms
+schemes:
+- http
+securityDefinitions:
+  BearerAuth:
+    description: 'Введите токен в формате: Bearer {token}'
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
